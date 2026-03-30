@@ -1,1 +1,0 @@
-This is a component test for the AI Employee system.

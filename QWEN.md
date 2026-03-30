@@ -1,218 +1,274 @@
-# Personal AI Employee Hackathon 0
+# FTE_Bronze_Tier - Personal AI Employee Project
 
 ## Project Overview
 
-This directory contains materials for **"Personal AI Employee Hackathon 0: Building Autonomous FTEs in 2026"** - a comprehensive architectural blueprint for building a "Digital FTE" (Full-Time Equivalent). The project creates a local-first, agent-driven automation system where an AI agent (powered by Qwen Code and Obsidian) proactively manages personal and business affairs 24/7.
+This is a **Bronze Tier** implementation of a "Digital FTE" (Full-Time Equivalent) - an autonomous AI employee system. The project is part of the "Personal AI Employee Hackathon" initiative, which aims to build local-first, agent-driven automation systems that manage personal and business affairs 24/7.
 
-### ✅ Bronze Tier - COMPLETED
+**Status: Bronze Tier Complete ✅**
 
-The Bronze Tier implementation is complete and ready to use. See `AI_Employee_Vault/` for the full implementation.
+### Purpose
 
-**Features:**
-- ✅ Obsidian vault with Dashboard.md, Company_Handbook.md, Business_Goals.md
-- ✅ File System Watcher - monitors Inbox folder for new files
-- ✅ Gmail Watcher - ready for integration (requires API setup)
-- ✅ Qwen Code integration for processing action files
-- ✅ Basic folder structure: /Inbox, /Needs_Action, /Done, /Plans, /Logs
-- ✅ Orchestrator for managing watchers and processing
-- ✅ Verification script for testing installation
+The system uses **Qwen Code (Brain)** as the reasoning engine and **Obsidian** (Markdown-based) as the knowledge dashboard, with lightweight Python "Watcher" scripts monitoring external inputs (Gmail, WhatsApp, filesystems) to trigger AI actions.
 
-### Core Architecture
+### Architecture
 
-The system follows a **Perception → Reasoning → Action** pattern:
-
-| Layer | Component | Purpose |
-|-------|-----------|---------|
-| **Perception** | Python Watcher Scripts | Monitor Gmail, WhatsApp, filesystems for triggers |
-| **Memory/GUI** | Obsidian Vault | Local Markdown dashboard and long-term memory |
-| **Reasoning** | Qwen Code | Primary reasoning engine |
-| **Action** | MCP Servers | Model Context Protocol servers for external actions |
-| **Orchestration** | Python Orchestrator | Scheduling, folder watching, process management |
-
-### Key Concepts
-
-- **Watchers**: Lightweight Python scripts that run continuously, monitoring various inputs and creating actionable `.md` files in a `/Needs_Action` folder
-- **Human-in-the-Loop (HITL)**: File-based approval system where AI writes approval requests that require human confirmation before sensitive actions
-- **Business Handover**: Autonomous audit feature that generates "Monday Morning CEO Briefing" reports
-
-## Quick Start - Bronze Tier
-
-### 1. Navigate to the Vault
-
-```bash
-cd F:\Hackathon_0\AI_Employee_Vault
+```
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│   Watchers      │────▶│   Claude Code    │────▶│   MCP Servers   │
+│ (Python Scripts)│     │  (Reasoning)     │     │  (Actions)      │
+│ - Gmail         │     │  - Reads Vault   │     │ - Browser       │
+│ - WhatsApp      │     │  - Creates Plans │     │ - Email         │
+│ - Filesystem    │     │  - Human-in-loop │     │ - Filesystem    │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+                               │
+                               ▼
+                        ┌──────────────────┐
+                        │   Obsidian Vault │
+                        │  (Memory/GUI)    │
+                        │ - Dashboard.md   │
+                        │ - Needs_Action/  │
+                        │ - Done/          │
+                        └──────────────────┘
 ```
 
-### 2. Install Dependencies
+### Key Components
 
+| Component | Description |
+|-----------|-------------|
+| **Obsidian Vault** | Local Markdown knowledge base serving as long-term memory and GUI |
+| **Claude Code** | Primary AI reasoning engine with Ralph Wiggum persistence loop |
+| **Watcher Scripts** | Python scripts monitoring Gmail, WhatsApp, filesystems for triggers |
+| **MCP Servers** | Model Context Protocol servers for external actions (browser, email, etc.) |
+| **Human-in-the-Loop** | Approval workflow for sensitive actions via file movement |
+
+## Installed Skills
+
+### browsing-with-playwright
+
+Browser automation skill using Playwright MCP server for web interactions.
+
+**Location:** `.qwen/skills/browsing-with-playwright/`
+
+**Capabilities:**
+- Navigate websites, fill forms, click elements
+- Take screenshots and extract data
+- Execute JavaScript on pages
+- Handle dialogs, dropdowns, and file uploads
+
+**Server Management:**
 ```bash
-cd scripts
-pip install -r requirements.txt
+# Start the Playwright MCP server
+bash .qwen/skills/browsing-with-playwright/scripts/start-server.sh
+
+# Stop the server
+bash .qwen/skills/browsing-with-playwright/scripts/stop-server.sh
+
+# Verify server is running
+python .qwen/skills/browsing-with-playwright/scripts/verify.py
 ```
 
-### 3. Verify Installation
-
+**Usage Example:**
 ```bash
-python verify.py
+# Call a tool via the MCP client
+python .qwen/skills/browsing-with-playwright/scripts/mcp-client.py call \
+  -u http://localhost:8808 \
+  -t browser_navigate \
+  -p '{"url": "https://example.com"}'
 ```
 
-### 4. Open Vault in Obsidian
+### process-inbox
 
-Open `F:\Hackathon_0\AI_Employee_Vault` as a vault in Obsidian.
+File inbox processing skill for handling dropped files and creating action items.
 
-### 5. Start the File System Watcher
+**Location:** `.qwen/skills/process-inbox/`
 
+**Capabilities:**
+- Process files from `Needs_Action/` folder
+- Categorize tasks based on file type
+- Apply Company Handbook rules for decision-making
+- Move completed items to `Done/` folder
+- Create approval requests for sensitive actions
+
+**Usage Example:**
 ```bash
-cd scripts
-python watchers/filesystem_watcher.py ..
-```
-
-### 6. Test It
-
-Drop a file in `Inbox/` and watch an action file appear in `Needs_Action/`.
-
-### 7. Process with Qwen Code
-
-```bash
-qwen "Check the Needs_Action folder and process all pending items"
+# Process all pending items
+claude "Process all files in AI_Employee_Vault/Needs_Action folder according to Company_Handbook rules"
 ```
 
 ## Directory Structure
 
 ```
-F:\Hackathon_0/
-├── Personal AI Employee Hackathon 0_ Building Autonomous FTEs in 2026.md  # Main hackathon blueprint
-├── QWEN.md                         # This file - project context
-├── .git/                           # Git repository
-├── AI_Employee_Vault/              # ✅ Bronze Tier Implementation
-│   ├── Dashboard.md                # Main dashboard
-│   ├── Company_Handbook.md         # Rules of engagement
-│   ├── Business_Goals.md           # Business objectives
-│   ├── SETUP.md                    # Detailed setup guide
-│   ├── README.md                   # This file's README
-│   ├── Inbox/                      # Drop files here
-│   ├── Needs_Action/               # Action files
-│   ├── Done/                       # Completed items
-│   ├── Plans/                      # AI-generated plans
-│   ├── Logs/                       # System logs
-│   └── scripts/                    # Python scripts
-│       ├── watchers/               # Watcher modules
-│       ├── orchestrator.py         # Main orchestrator
-│       ├── verify.py               # Verification script
-│       └── requirements.txt        # Dependencies
-└── .qwen/
-    └── skills/
-        └── browsing-with-playwright/   # Playwright MCP browser automation skill
+FTE_Bronze_Tier/
+├── AI_Employee_Vault/           # Obsidian vault
+│   ├── Dashboard.md             # Main dashboard
+│   ├── Company_Handbook.md      # Rules and guidelines
+│   ├── Inbox/                   # Drop folder for watcher
+│   ├── Needs_Action/            # Pending action items
+│   ├── Pending_Approval/        # Awaiting human approval
+│   ├── Plans/                   # Multi-step task plans
+│   └── Done/                    # Completed items
+├── .qwen/
+│   └── skills/
+│       ├── browsing-with-playwright/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   └── playwright-tools.md
+│       │   └── scripts/
+│       │       ├── mcp-client.py
+│       │       ├── start-server.sh
+│       │       ├── stop-server.sh
+│       │       └── verify.py
+│       └── process-inbox/
+│           └── SKILL.md
+├── filesystem_watcher.py        # File monitoring script
+├── requirements.txt             # Python dependencies
+├── skills-lock.json             # Skill version tracking
+├── QWEN.md                      # This file
+└── Personal AI Employee Hackathon 0_ Building Autonomous FTEs in 2026.md
 ```
 
-## Tech Stack
+## Building and Running
 
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| **Brain** | Qwen Code | Reasoning engine |
-| **Memory** | Obsidian | Local Markdown dashboard |
-| **Watchers** | Python 3.13+ | Sentinel scripts for monitoring |
-| **MCP Servers** | Node.js 24+ | External system integration |
-| **Browser Automation** | Playwright | Web interaction |
-| **Version Control** | GitHub Desktop | Vault versioning |
+### Prerequisites
+
+| Software | Version | Purpose |
+|----------|---------|---------|
+| Claude Code | Latest | AI reasoning engine |
+| Python | 3.13+ | Watcher scripts |
+| Node.js | v24+ LTS | MCP servers |
+| Obsidian | v1.10.6+ | Knowledge vault (optional) |
+
+### Setup Steps
+
+1. **Verify Claude Code installation:**
+   ```bash
+   claude --version
+   ```
+
+2. **Start Playwright MCP server (when browser automation needed):**
+   ```bash
+   bash .qwen/skills/browsing-with-playwright/scripts/start-server.sh
+   ```
+
+3. **Create Obsidian vault structure:**
+   ```
+   YourVault/
+   ├── Dashboard.md
+   ├── Company_Handbook.md
+   ├── Inbox/
+   ├── Needs_Action/
+   ├── In_Progress/
+   ├── Pending_Approval/
+   └── Done/
+   ```
+
+### Key Commands
+
+```bash
+# List available Playwright MCP tools
+python .qwen/skills/browsing-with-playwright/scripts/mcp-client.py list \
+  -u http://localhost:8808
+
+# Emit tool documentation
+python .qwen/skills/browsing-with-playwright/scripts/mcp-client.py emit \
+  -u http://localhost:8808
+
+# Verify server health
+python .qwen/skills/browsing-with-playwright/scripts/verify.py
+```
 
 ## Development Conventions
 
-### Folder Structure (Obsidian Vault)
+### File Naming
 
+- **Watcher scripts:** `*_watcher.py` (e.g., `gmail_watcher.py`, `whatsapp_watcher.py`)
+- **Action files:** Prefix with type (`EMAIL_*.md`, `FILE_*.md`, `TASK_*.md`)
+- **Approval requests:** `APPROVAL_*.md` in `Pending_Approval/`
+
+### Markdown Schema Patterns
+
+**Action File Template:**
+```markdown
+---
+type: email
+from: sender@example.com
+subject: Subject Line
+received: 2026-01-07T10:30:00Z
+priority: high
+status: pending
+---
+
+## Email Content
+[Content here]
+
+## Suggested Actions
+- [ ] Reply to sender
+- [ ] Forward to relevant party
 ```
-Vault/
-├── Inbox/              # Raw incoming items
-├── Needs_Action/       # Items requiring processing
-├── Plans/              # AI-generated plans
-├── Pending_Approval/   # Awaiting human approval
-├── Approved/           # Approved actions ready to execute
-├── Rejected/           # Declined actions
-├── Done/               # Completed items
-├── Logs/               # Audit logs (YYYY-MM-DD.json)
-├── Dashboard.md        # Real-time summary
-├── Company_Handbook.md # Rules of engagement
-└── Business_Goals.md   # Objectives and metrics
-```
 
-### Human-in-the-Loop Pattern
-
-For sensitive actions, the AI writes an approval request file:
-
+**Approval Request Template:**
 ```markdown
 ---
 type: approval_request
 action: payment
 amount: 500.00
-recipient: Client A
-created: 2026-03-26T10:30:00Z
+recipient: Client Name
+created: 2026-01-07T10:30:00Z
 status: pending
 ---
 
-## Payment Details
-- Amount: $500.00
-- To: Client A
+## Details
+[Details here]
 
 ## To Approve
 Move this file to /Approved folder.
 ```
 
-### Security Best Practices
+### Human-in-the-Loop Pattern
 
-1. **Never store credentials in plain text** - Use environment variables or secrets manager
-2. **Use .env files** (added to `.gitignore`) for local development
-3. **Implement dry-run mode** for all action scripts
-4. **Maintain audit logs** in `/Vault/Logs/`
-5. **Rotate credentials monthly**
+For sensitive actions (payments, sending emails, posting to social media):
 
-## Achievement Tiers
+1. Claude creates approval request in `Pending_Approval/`
+2. User reviews and moves file to `Approved/` or `Rejected/`
+3. Orchestrator detects approved files and executes MCP actions
 
-| Tier | Time | Deliverables | Status |
-|------|------|--------------|--------|
-| **Bronze** | 8-12 hrs | Obsidian vault, one Watcher, Qwen Code reading/writing | ✅ COMPLETE |
-| **Silver** | 20-30 hrs | Multiple Watchers, Plan.md creation, one MCP server, HITL workflow | ⏳ Pending |
-| **Gold** | 40+ hrs | Full integration, Odoo accounting, multiple MCPs, Ralph Wiggum loop | ⏳ Pending |
-| **Platinum** | 60+ hrs | Cloud deployment, Cloud/Local split, A2A upgrade, 24/7 operation | ⏳ Pending |
+### Ralph Wiggum Persistence Loop
 
-## Key Resources
+Use the Ralph Wiggum pattern to keep Claude working on multi-step tasks:
 
-- **Main Blueprint**: `Personal AI Employee Hackathon 0_ Building Autonomous FTEs in 2026.md`
-- **Vault Setup**: `AI_Employee_Vault/SETUP.md`
-- **Vault README**: `AI_Employee_Vault/README.md`
-- **Qwen Code Docs**: https://agentfactory.panaversity.org/docs/AI-Tool-Landscape/claude-code-features-and-workflows
-- **MCP Introduction**: https://modelcontextprotocol.io/introduction
-- **Agent Skills**: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
-- **Playwright**: https://playwright.dev/python/docs/intro
-
-## Weekly Research Meetings
-
-- **When**: Wednesdays at 10:00 PM
-- **Zoom**: https://us06web.zoom.us/j/87188707642?pwd=a9XloCsinvn1JzICbPc2YGUvWTbOTr.1
-- **YouTube**: https://www.youtube.com/@panaversity
-
-## Troubleshooting
-
-### Watcher Not Starting
-
-**Error:** `ModuleNotFoundError: No module named 'watchdog'`
-
-**Solution:**
 ```bash
-cd AI_Employee_Vault/scripts
-pip install -r requirements.txt
+# Start a Ralph loop
+/ralph-loop "Process all files in /Needs_Action, move to /Done when complete" \
+  --completion-promise "TASK_COMPLETE" \
+  --max-iterations 10
 ```
 
-### Gmail Authentication Fails
+## Testing Practices
 
-See `AI_Employee_Vault/SETUP.md` for detailed Gmail API setup instructions.
+1. **Verify MCP server** before browser automation tasks
+2. **Test watcher scripts** individually before integration
+3. **Use sandbox mode** for payment/banking integrations
+4. **Log all actions** to `Dashboard.md` for audit trail
 
-### Files Not Being Processed
+## Tier Progression
 
-1. Ensure watcher is running
-2. Check `scripts/watchers.log` for errors
-3. Verify file is in `Inbox/` not `Needs_Action/`
+This project is at **Bronze Tier** (Foundation):
 
----
+- [x] Obsidian vault structure
+- [x] Playwright MCP integration
+- [ ] Watcher script implementation (Gmail/WhatsApp/Filesystem)
+- [ ] Claude Code reading/writing to vault
+- [ ] Basic folder workflow (`/Inbox` → `/Needs_Action` → `/Done`)
 
-*Bronze Tier v0.1 - Built with ❤️ for the Personal AI Employee Hackathon 0*  
-*Powered by Qwen Code*
+### Next Steps (Silver Tier)
+
+1. Implement 2+ Watcher scripts
+2. Create MCP server for email sending
+3. Implement human-in-the-loop approval workflow
+4. Add scheduled tasks via cron/Task Scheduler
+
+## References
+
+- [Full Hackathon Blueprint](./Personal%20AI%20Employee%20Hackathon%200_%20Building%20Autonomous%20FTEs%20in%202026.md)
+- [Playwright Tools Reference](./.qwen/skills/browsing-with-playwright/references/playwright-tools.md)
+- [Ralph Wiggum Pattern](https://github.com/anthropics/claude-code/tree/main/.claude/plugins/ralph-wiggum)
